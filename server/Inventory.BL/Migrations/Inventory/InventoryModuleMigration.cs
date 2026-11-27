@@ -23,7 +23,7 @@ public sealed class InventoryModuleMigration : Migration
             .WithColumn("updated_date").AsDateTimeOffset().Nullable();
 
         Create.UniqueConstraint("uq_inventory_movement_number")
-            .OnTable("inventory_movement").Columns("document_number");
+            .OnTable("inventory_movement").WithSchema("inventory").Columns("document_number");
 
         Create.Table("inventory_movement_detail")
             .InSchema("inventory")
@@ -49,7 +49,7 @@ public sealed class InventoryModuleMigration : Migration
             .WithColumn("posted_date").AsDateTimeOffset().NotNullable().WithDefault(SystemMethods.CurrentUTCDateTime);
 
         Create.UniqueConstraint("uq_stock_post")
-            .OnTable("stock_post").Columns("reference_type", "reference_id", "posting_key");
+            .OnTable("stock_post").WithSchema("inventory").Columns("reference_type", "reference_id", "posting_key");
 
         Create.Table("stock_reservation")
             .InSchema("inventory")
@@ -63,7 +63,7 @@ public sealed class InventoryModuleMigration : Migration
             .WithColumn("created_date").AsDateTimeOffset().NotNullable().WithDefault(SystemMethods.CurrentUTCDateTime);
 
         Create.UniqueConstraint("uq_stock_reservation")
-            .OnTable("stock_reservation").Columns("reference_type", "reference_id", "product_id", "warehouse_id");
+            .OnTable("stock_reservation").WithSchema("inventory").Columns("reference_type", "reference_id", "product_id", "warehouse_id");
 
         Create.Table("product_reorder_level")
             .InSchema("inventory")
@@ -75,7 +75,7 @@ public sealed class InventoryModuleMigration : Migration
             .WithColumn("updated_date").AsDateTimeOffset().NotNullable().WithDefault(SystemMethods.CurrentUTCDateTime);
 
         Create.PrimaryKey("pk_product_reorder_level")
-            .OnTable("product_reorder_level").Columns("product_id", "warehouse_id");
+            .OnTable("product_reorder_level").WithSchema("inventory").Columns("product_id", "warehouse_id");
 
         Create.Table("stock_reconciliation")
             .InSchema("inventory")

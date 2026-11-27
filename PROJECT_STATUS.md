@@ -148,3 +148,19 @@ Proceed to Phase 9 for financial management, then continue through the remaining
 - Requested root, backend, migration, test, documentation, scripts, and Docker folders reconciled.
 - `docker-compose.yml` added with PostgreSQL environment-variable configuration.
 - No production credentials are committed.
+
+## LAN Running Configuration
+
+- Backend launch binding: `http://0.0.0.0:5258`
+- Frontend launch binding: `http://0.0.0.0:5173`
+- Frontend API requests use `/api/v1` and are proxied to `127.0.0.1:5258`
+- Detected workspace LAN address: `192.168.1.127`
+- Backend OpenAPI and frontend HTML responded successfully over the LAN address
+
+## Development Database Connection
+
+- Development database: `veera_db`
+- Host/port: `192.168.1.127:5433`
+- Username: `postgres`
+- Password is stored in the local .NET User Secrets store under `Database:Password`; it is not in source control.
+- The Dapper connection factory and FluentMigrator both resolve the shared configuration value.

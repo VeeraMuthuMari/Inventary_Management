@@ -2,13 +2,13 @@ namespace Inventory.DAL.Database;
 
 public sealed class UnitOfWork : IUnitOfWork
 {
-    private readonly IDbConnectionFactory _connectionFactory;
+    private readonly IDatabaseContext _databaseContext;
     private bool _started;
     private bool _completed;
     private bool _disposed;
 
-    public UnitOfWork(IDbConnectionFactory connectionFactory) =>
-        _connectionFactory = connectionFactory;
+    public UnitOfWork(IDatabaseContext databaseContext) =>
+        _databaseContext = databaseContext;
 
     private IDbTransactionManager? _transaction;
 
@@ -18,8 +18,7 @@ public sealed class UnitOfWork : IUnitOfWork
     public async Task BeginAsync(CancellationToken cancellationToken = default)
     {
         if (_started) return;
-        var connection = await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        _transaction = await DbTransactionManager.BeginAsync(connection, cancellationToken);
+        _transaction = await DbTransactionManager.BeginAsync(_databaseContext.Db, cancellationToken);
         _started = true;
     }
 

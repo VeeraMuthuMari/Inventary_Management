@@ -1,3 +1,4 @@
+import axios from 'axios'
 import { apiClient } from '../api/client'
 import type { ApiResponse } from '../../types/api'
 import type { MenuItem } from '../../types/menu'
@@ -17,6 +18,19 @@ export interface LoginResponse {
     permissions: string[]
   }
   menus: MenuItem[]
+}
+
+export function getAuthErrorMessage(error: unknown): string {
+  if (axios.isAxiosError<ApiResponse<unknown>>(error)) {
+    if (error.response?.status === 502)
+      return 'The API server is not reachable. Start Inventory.API on port 5258 and try again.'
+    const response = error.response?.data
+    if (response?.message) return response.message
+    if (response?.errors?.length) return response.errors.join(' ')
+    if (!error.response) return 'Cannot connect to the server. Check that the API is running.'
+  }
+
+  return error instanceof Error ? error.message : 'Unable to sign in.'
 }
 
 export const authService = {

@@ -2,6 +2,7 @@ using FluentMigrator.Runner;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Inventory.DAL.Database;
 
 namespace Inventory.BL.Migrations;
 
@@ -11,9 +12,14 @@ public static class MigrationServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration["Database:ConnectionString"];
+        var connectionString = PostgreSqlOptions.ResolveConnectionString(configuration);
         if (string.IsNullOrWhiteSpace(connectionString))
-            throw new InvalidOperationException("Database:ConnectionString is not configured.");
+        {
+            services.AddScoped<IInventoryMigrationRunner, UnconfiguredInventoryMigrationRunner>();
+            services.AddOptions<MigrationOptions>()
+                .Bind(configuration.GetSection(MigrationOptions.SectionName));
+            return services;
+        }
 
         services.AddOptions<MigrationOptions>()
             .Bind(configuration.GetSection(MigrationOptions.SectionName));

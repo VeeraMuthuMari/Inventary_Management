@@ -1,4 +1,3 @@
-using System.Data;
 using Dapper;
 using Inventory.Core.Models;
 using Inventory.Core.Pagination;
@@ -9,12 +8,12 @@ namespace Inventory.DAL.Repositories;
 
 public sealed class InventoryRepository : IInventoryRepository
 {
-    private readonly IDbConnectionFactory _connectionFactory;
+    private readonly IDatabaseContext _databaseContext;
     private readonly IUnitOfWork _unitOfWork;
 
-    public InventoryRepository(IDbConnectionFactory connectionFactory, IUnitOfWork unitOfWork)
+    public InventoryRepository(IDatabaseContext databaseContext, IUnitOfWork unitOfWork)
     {
-        _connectionFactory = connectionFactory;
+        _databaseContext = databaseContext;
         _unitOfWork = unitOfWork;
     }
     
@@ -123,8 +122,7 @@ public sealed class InventoryRepository : IInventoryRepository
 
     public async Task<bool> CancelMovementAsync(long id, CancellationToken cancellationToken = default)
     {
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var db = (IDbConnection)connection;
+        var db = _databaseContext.Db;
         var affected = await db.ExecuteAsync(
             new CommandDefinition("""
                 UPDATE inventory.inventory_movement
@@ -185,8 +183,7 @@ public sealed class InventoryRepository : IInventoryRepository
         long referenceId,
         CancellationToken cancellationToken = default)
     {
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var db = (IDbConnection)connection;
+        var db = _databaseContext.Db;
         await db.ExecuteAsync(
             new CommandDefinition("""
                 UPDATE inventory.stock_reservation
@@ -200,8 +197,7 @@ public sealed class InventoryRepository : IInventoryRepository
         long? warehouseId,
         CancellationToken cancellationToken = default)
     {
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var db = (IDbConnection)connection;
+        var db = _databaseContext.Db;
         var search = string.IsNullOrWhiteSpace(request.Search) ? null : $"%{request.Search.Trim()}%";
         var count = await db.ExecuteScalarAsync<long>(
             new CommandDefinition("""
@@ -235,8 +231,7 @@ public sealed class InventoryRepository : IInventoryRepository
         long? warehouseId,
         CancellationToken cancellationToken = default)
     {
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var db = (IDbConnection)connection;
+        var db = _databaseContext.Db;
         var count = await db.ExecuteScalarAsync<long>(
             new CommandDefinition("""
                 SELECT COUNT(*) FROM inventory.stock_ledger
@@ -271,8 +266,7 @@ public sealed class InventoryRepository : IInventoryRepository
         long? warehouseId,
         CancellationToken cancellationToken = default)
     {
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var db = (IDbConnection)connection;
+        var db = _databaseContext.Db;
         var count = await db.ExecuteScalarAsync<long>(
             new CommandDefinition("""
                 SELECT COUNT(*) FROM inventory.stock_balance sb
@@ -309,8 +303,7 @@ public sealed class InventoryRepository : IInventoryRepository
         string? movementType,
         CancellationToken cancellationToken = default)
     {
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var db = (IDbConnection)connection;
+        var db = _databaseContext.Db;
         var count = await db.ExecuteScalarAsync<long>(
             new CommandDefinition("""
                 SELECT COUNT(*) FROM inventory.inventory_movement
@@ -340,8 +333,7 @@ public sealed class InventoryRepository : IInventoryRepository
 
     public async Task<InventoryMovementDto?> GetMovementAsync(long id, CancellationToken cancellationToken = default)
     {
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var db = (IDbConnection)connection;
+        var db = _databaseContext.Db;
         var movement = await db.QueryFirstOrDefaultAsync<InventoryMovementDto>(
             new CommandDefinition("""
                 SELECT id, document_number AS documentnumber, movement_type AS movementtype,

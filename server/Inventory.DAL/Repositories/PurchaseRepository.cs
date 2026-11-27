@@ -1,4 +1,3 @@
-using System.Data;
 using Dapper;
 using Inventory.Core.Models;
 using Inventory.Core.Pagination;
@@ -9,12 +8,12 @@ namespace Inventory.DAL.Repositories;
 
 public sealed class PurchaseRepository : IPurchaseRepository
 {
-    private readonly IDbConnectionFactory _connectionFactory;
+    private readonly IDatabaseContext _databaseContext;
     private readonly IUnitOfWork _unitOfWork;
 
-    public PurchaseRepository(IDbConnectionFactory connectionFactory, IUnitOfWork unitOfWork)
+    public PurchaseRepository(IDatabaseContext databaseContext, IUnitOfWork unitOfWork)
     {
-        _connectionFactory = connectionFactory;
+        _databaseContext = databaseContext;
         _unitOfWork = unitOfWork;
     }
 
@@ -23,8 +22,7 @@ public sealed class PurchaseRepository : IPurchaseRepository
         PagedRequest request,
         CancellationToken cancellationToken = default)
     {
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var db = (IDbConnection)connection;
+        var db = _databaseContext.Db;
         var search = string.IsNullOrWhiteSpace(request.Search) ? null : $"%{request.Search.Trim()}%";
         var sortDirection = request.SortDirection.Equals("DESC", StringComparison.OrdinalIgnoreCase) ? "DESC" : "ASC";
         var count = await db.ExecuteScalarAsync<long>(
@@ -71,8 +69,7 @@ public sealed class PurchaseRepository : IPurchaseRepository
 
     public async Task<PurchaseDocumentDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var db = (IDbConnection)connection;
+        var db = _databaseContext.Db;
         const string documentSql = """
             SELECT id, document_type AS documenttype, document_number AS documentnumber,
                    document_date AS documentdate, supplier_id AS supplierid,
@@ -365,8 +362,7 @@ public sealed class PurchaseRepository : IPurchaseRepository
 
     public async Task<bool> CancelAsync(long id, CancellationToken cancellationToken = default)
     {
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var db = (IDbConnection)connection;
+        var db = _databaseContext.Db;
         var affected = await db.ExecuteAsync(
             new CommandDefinition("""
                 UPDATE inventory.purchase_document

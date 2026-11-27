@@ -84,7 +84,8 @@ router.beforeEach(async (to) => {
     try {
       await auth.loadMenus()
     } catch {
-      return true
+      if (!auth.isAuthenticated)
+        return { name: 'login', query: { redirect: to.fullPath } }
     }
   }
   return true

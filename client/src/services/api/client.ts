@@ -4,10 +4,11 @@ import {
   getRefreshToken,
   setAccessToken,
   setRefreshToken,
+  setStoredUser,
 } from '../storage/storage'
 
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000/api/v1',
+  baseURL: import.meta.env.VITE_API_BASE_URL ?? '/api/v1',
   timeout: 30_000,
   headers: { 'Content-Type': 'application/json' },
 })
@@ -35,19 +36,29 @@ apiClient.interceptors.response.use(
             { refreshToken },
           )
           const session = response.data.data
-          if (session) {
+          if (session?.accessToken && session.refreshToken) {
             setAccessToken(session.accessToken)
             setRefreshToken(session.refreshToken)
             originalRequest.headers ??= {}
             originalRequest.headers.Authorization = `Bearer ${session.accessToken}`
             return apiClient.request(originalRequest)
           }
+          throw new Error('The refresh endpoint returned an invalid session.')
         } catch {
-          setAccessToken(null)
-          setRefreshToken(null)
+          expireSession()
         }
+      } else if (getAccessToken()) {
+        expireSession()
       }
     }
     return Promise.reject(error)
   },
 )
+
+function expireSession(): void {
+  setAccessToken(null)
+  setRefreshToken(null)
+  setStoredUser(null)
+  if (typeof window !== 'undefined')
+    window.dispatchEvent(new Event('inventory:auth-expired'))
+}

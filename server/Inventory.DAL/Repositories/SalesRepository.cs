@@ -1,4 +1,3 @@
-using System.Data;
 using Dapper;
 using Inventory.Core.Models;
 using Inventory.Core.Pagination;
@@ -9,12 +8,12 @@ namespace Inventory.DAL.Repositories;
 
 public sealed class SalesRepository : ISalesRepository
 {
-    private readonly IDbConnectionFactory _connectionFactory;
+    private readonly IDatabaseContext _databaseContext;
     private readonly IUnitOfWork _unitOfWork;
 
-    public SalesRepository(IDbConnectionFactory connectionFactory, IUnitOfWork unitOfWork)
+    public SalesRepository(IDatabaseContext databaseContext, IUnitOfWork unitOfWork)
     {
-        _connectionFactory = connectionFactory;
+        _databaseContext = databaseContext;
         _unitOfWork = unitOfWork;
     }
 
@@ -23,8 +22,7 @@ public sealed class SalesRepository : ISalesRepository
         PagedRequest request,
         CancellationToken cancellationToken = default)
     {
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var db = (IDbConnection)connection;
+        var db = _databaseContext.Db;
         var search = string.IsNullOrWhiteSpace(request.Search) ? null : $"%{request.Search.Trim()}%";
         var count = await db.ExecuteScalarAsync<long>(
             new CommandDefinition("""
@@ -71,8 +69,7 @@ public sealed class SalesRepository : ISalesRepository
 
     public async Task<SalesDocumentDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var db = (IDbConnection)connection;
+        var db = _databaseContext.Db;
         var document = await db.QueryFirstOrDefaultAsync<SalesDocumentDto>(
             new CommandDefinition("""
                 SELECT id, document_type AS documenttype, document_number AS documentnumber,
@@ -361,8 +358,7 @@ public sealed class SalesRepository : ISalesRepository
 
     public async Task<bool> CancelAsync(long id, CancellationToken cancellationToken = default)
     {
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var db = (IDbConnection)connection;
+        var db = _databaseContext.Db;
         var affected = await db.ExecuteAsync(
             new CommandDefinition("""
                 UPDATE inventory.sales_document

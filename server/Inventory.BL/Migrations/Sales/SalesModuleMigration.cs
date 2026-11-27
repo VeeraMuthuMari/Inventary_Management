@@ -24,7 +24,7 @@ public sealed class SalesModuleMigration : Migration
             .WithColumn("created_date").AsDateTimeOffset().NotNullable().WithDefault(SystemMethods.CurrentUTCDateTime);
 
         Create.UniqueConstraint("uq_customer_code")
-            .OnTable("customer").Columns("code");
+            .OnTable("customer").WithSchema("inventory").Columns("code");
 
         Create.Table("sales_document")
             .InSchema("inventory")
@@ -51,7 +51,7 @@ public sealed class SalesModuleMigration : Migration
             .WithColumn("updated_date").AsDateTimeOffset().Nullable();
 
         Create.UniqueConstraint("uq_sales_document_number")
-            .OnTable("sales_document").Columns("document_type", "document_number");
+            .OnTable("sales_document").WithSchema("inventory").Columns("document_type", "document_number");
 
         Create.Table("sales_document_detail")
             .InSchema("inventory")
@@ -82,7 +82,7 @@ public sealed class SalesModuleMigration : Migration
             .WithColumn("posted_date").AsDateTimeOffset().NotNullable().WithDefault(SystemMethods.CurrentUTCDateTime);
 
         Create.UniqueConstraint("uq_sales_document_post_key")
-            .OnTable("sales_document_post").Columns("document_id", "posting_key");
+            .OnTable("sales_document_post").WithSchema("inventory").Columns("document_id", "posting_key");
 
         Create.Table("customer_ledger")
             .InSchema("inventory")

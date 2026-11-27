@@ -1,4 +1,3 @@
-using System.Data;
 using System.Text.Json;
 using Dapper;
 using Inventory.Core.Models;
@@ -39,10 +38,10 @@ public sealed class MasterRepository : IMasterRepository
             ["document-type"] = "document_type"
         };
 
-    private readonly IDbConnectionFactory _connectionFactory;
+    private readonly IDatabaseContext _databaseContext;
 
-    public MasterRepository(IDbConnectionFactory connectionFactory) =>
-        _connectionFactory = connectionFactory;
+    public MasterRepository(IDatabaseContext databaseContext) =>
+        _databaseContext = databaseContext;
 
     private static string ResolveTable(string masterKey)
     {
@@ -69,8 +68,7 @@ public sealed class MasterRepository : IMasterRepository
         var sortDirection = request.SortDirection.Equals("DESC", StringComparison.OrdinalIgnoreCase) ? "DESC" : "ASC";
         var offset = (request.PageNumber - 1) * request.PageSize;
 
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var dbConnection = (IDbConnection)connection;
+        var dbConnection = _databaseContext.Db;
 
         var countSql = $"""
             SELECT COUNT(*)
@@ -112,8 +110,7 @@ public sealed class MasterRepository : IMasterRepository
         CancellationToken cancellationToken = default)
     {
         var table = ResolveTable(masterKey);
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var dbConnection = (IDbConnection)connection;
+        var dbConnection = _databaseContext.Db;
         var sql = $"""
             SELECT id, code, name, description,
                    extra_data::text AS extra_data,
@@ -135,8 +132,7 @@ public sealed class MasterRepository : IMasterRepository
         CancellationToken cancellationToken = default)
     {
         var table = ResolveTable(masterKey);
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var dbConnection = (IDbConnection)connection;
+        var dbConnection = _databaseContext.Db;
         var extraData = JsonSerializer.Serialize(request.ExtraData);
         var sql = $"""
             INSERT INTO inventory.{table}
@@ -168,8 +164,7 @@ public sealed class MasterRepository : IMasterRepository
         CancellationToken cancellationToken = default)
     {
         var table = ResolveTable(masterKey);
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var dbConnection = (IDbConnection)connection;
+        var dbConnection = _databaseContext.Db;
         var extraData = JsonSerializer.Serialize(request.ExtraData);
         var sql = $"""
             UPDATE inventory.{table}
@@ -205,8 +200,7 @@ public sealed class MasterRepository : IMasterRepository
         CancellationToken cancellationToken = default)
     {
         var table = ResolveTable(masterKey);
-        await using var connection = (IAsyncDisposable)await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
-        var dbConnection = (IDbConnection)connection;
+        var dbConnection = _databaseContext.Db;
         var affected = await dbConnection.ExecuteAsync(
             new CommandDefinition(
                 $"UPDATE inventory.{table} SET is_active = FALSE, updated_date = timezone('utc', now()) WHERE id = @id;",

@@ -30,6 +30,18 @@ export const useAuthStore = defineStore('auth', () => {
     return permissions.value.has(permission)
   }
 
+  function clearSession(): void {
+    accessToken.value = null
+    user.value = null
+    menus.value = []
+    setAccessToken(null)
+    setRefreshToken(null)
+    setStoredUser(null)
+  }
+
+  if (typeof window !== 'undefined')
+    window.addEventListener('inventory:auth-expired', clearSession)
+
   async function login(payload: LoginRequest): Promise<void> {
     isLoading.value = true
     try {
@@ -60,12 +72,7 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       await authService.logout()
     } finally {
-      accessToken.value = null
-      user.value = null
-      menus.value = []
-      setAccessToken(null)
-      setRefreshToken(null)
-      setStoredUser(null)
+      clearSession()
     }
   }
 

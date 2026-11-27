@@ -1,7 +1,9 @@
+using Inventory.API.Authentication;
 using Inventory.API.Extensions;
 using Inventory.API.HealthChecks;
 using Inventory.API.Middleware;
 using Inventory.BL.Migrations;
+using Inventory.DAL.Database;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -14,6 +16,8 @@ Log.Logger = new LoggerConfiguration()
 
 try
 {
+    var isMigrationCommand = args.Any(argument =>
+        argument.Equals("migrate", StringComparison.OrdinalIgnoreCase));
     var builder = WebApplication.CreateBuilder(args);
     builder.Host.UseSerilog();
 
@@ -21,34 +25,85 @@ try
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddOpenApi();
     builder.Services.AddInventoryFoundation(builder.Configuration);
-    builder.Services.AddScoped<DatabaseHealthCheck>();
-    builder.Services.AddHealthChecks()
-        .AddCheck<DatabaseHealthCheck>("postgresql");
+    builder.Services.AddInventoryAuthentication(
+        builder.Configuration,
+        !isMigrationCommand,
+        builder.Environment.IsDevelopment());
+    var migrationOptions = builder.Configuration
+        .GetSection(MigrationOptions.SectionName)
+        .Get<MigrationOptions>() ?? new MigrationOptions();
+    var hasConnectionString = !string.IsNullOrWhiteSpace(
+        PostgreSqlOptions.ResolveConnectionString(builder.Configuration));
+    var healthChecks = builder.Services.AddHealthChecks();
+
+    if (hasConnectionString)
+    {
+        builder.Services.AddScoped<DatabaseHealthCheck>();
+        healthChecks.AddCheck<DatabaseHealthCheck>("postgresql");
+    }
+
+    if (migrationOptions.AutoMigrateOnStartup)
+    {
+        builder.Services.AddSingleton<MigrationStartupState>();
+        healthChecks.AddCheck<MigrationStartupHealthCheck>("migrations");
+    }
 
     var app = builder.Build();
     app.UseSerilogRequestLogging();
     app.UseMiddleware<GlobalExceptionMiddleware>();
-    app.MapOpenApi();
-    app.MapControllers();
-    app.MapHealthChecks("/health");
+    if (!isMigrationCommand)
+    {
+        app.UseAuthentication();
+        app.UseAuthorization();
+    }
 
-    if (args.Any(argument => argument.Equals("migrate", StringComparison.OrdinalIgnoreCase)))
+    app.MapOpenApi().AllowAnonymous();
+    app.MapControllers();
+    if (hasConnectionString || migrationOptions.AutoMigrateOnStartup)
+        app.MapHealthChecks("/health").AllowAnonymous();
+
+    if (isMigrationCommand)
     {
         using var scope = app.Services.CreateScope();
         var runner = scope.ServiceProvider.GetRequiredService<IInventoryMigrationRunner>();
         await runner.MigrateUpAsync();
+        await app.Services.GetRequiredService<AuthService>().EnsureBootstrapAdminAsync();
         Log.Information("Migration command completed.");
         return;
     }
 
-    var migrationOptions = app.Configuration
-        .GetSection(MigrationOptions.SectionName)
-        .Get<MigrationOptions>() ?? new MigrationOptions();
     if (migrationOptions.AutoMigrateOnStartup)
     {
-        using var scope = app.Services.CreateScope();
-        var runner = scope.ServiceProvider.GetRequiredService<IInventoryMigrationRunner>();
-        await runner.MigrateUpAsync();
+        var migrationState = app.Services.GetRequiredService<MigrationStartupState>();
+        try
+        {
+            using var scope = app.Services.CreateScope();
+            var runner = scope.ServiceProvider.GetRequiredService<IInventoryMigrationRunner>();
+            await runner.MigrateUpAsync();
+            migrationState.MarkSucceeded();
+        }
+        catch (Exception exception)
+        {
+            migrationState.MarkFailed();
+            app.Logger.LogError(
+                exception,
+                "Automatic database migration failed. The API will continue, but /health will report unhealthy.");
+        }
+
+        if (migrationState.IsSuccessful)
+        {
+            try
+            {
+                await app.Services.GetRequiredService<AuthService>().EnsureBootstrapAdminAsync();
+            }
+            catch (Exception exception)
+            {
+                migrationState.MarkFailed();
+                app.Logger.LogError(
+                    exception,
+                    "Bootstrap administrator initialization failed. The API will continue, but /health will report unhealthy.");
+            }
+        }
     }
 
     await app.RunAsync();
@@ -56,6 +111,7 @@ try
 catch (Exception exception)
 {
     Log.Fatal(exception, "Inventory API host terminated unexpectedly.");
+    Environment.ExitCode = 1;
 }
 finally
 {

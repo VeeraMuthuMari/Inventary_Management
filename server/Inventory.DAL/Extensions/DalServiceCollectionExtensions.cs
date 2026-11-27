@@ -11,9 +11,14 @@ public static class DalServiceCollectionExtensions
         IConfiguration configuration)
     {
         services.AddOptions<PostgreSqlOptions>()
-            .Bind(configuration.GetSection(PostgreSqlOptions.SectionName));
+            .Bind(configuration.GetSection(PostgreSqlOptions.SectionName))
+            .Configure(options =>
+            {
+                options.ConnectionString = PostgreSqlOptions.ResolveConnectionString(configuration) ?? string.Empty;
+            });
 
         services.AddSingleton<IDbConnectionFactory, PostgreSqlConnectionFactory>();
+        services.AddScoped<IDatabaseContext, DatabaseContext>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         return services;
     }

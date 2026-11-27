@@ -11,7 +11,7 @@ public sealed class DatabaseHealthCheck(IDbConnectionFactory connectionFactory) 
     {
         try
         {
-            using var connection = await connectionFactory.CreateOpenConnectionAsync(cancellationToken);
+            await using var connection = await connectionFactory.CreateOpenConnectionAsync(cancellationToken);
             return HealthCheckResult.Healthy("PostgreSQL connection is available.");
         }
         catch (Exception exception)

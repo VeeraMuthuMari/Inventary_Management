@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Inventory.DAL.Database;
 
 namespace Inventory.BL.Migrations;
 
@@ -26,7 +27,7 @@ public sealed class InventoryMigrationRunner(
             throw new InvalidOperationException(
                 "Production migrations are disabled. Set Migration:AllowProductionMigrations=true explicitly before running.");
 
-        var connectionString = connectionConfiguration["Database:ConnectionString"];
+        var connectionString = PostgreSqlOptions.ResolveConnectionString(connectionConfiguration);
         if (string.IsNullOrWhiteSpace(connectionString))
             throw new InvalidOperationException("Database:ConnectionString is not configured.");
 
@@ -39,4 +40,11 @@ public sealed class InventoryMigrationRunner(
             environment.EnvironmentName);
         return Task.CompletedTask;
     }
+}
+
+public sealed class UnconfiguredInventoryMigrationRunner : IInventoryMigrationRunner
+{
+    public Task MigrateUpAsync(CancellationToken cancellationToken = default) =>
+        throw new InvalidOperationException(
+            "Database:ConnectionString is not configured. Set it through appsettings or environment variables.");
 }

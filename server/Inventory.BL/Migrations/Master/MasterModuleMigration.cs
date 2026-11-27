@@ -33,7 +33,7 @@ public sealed class MasterModuleMigration : Migration
                 .WithColumn("is_active").AsBoolean().NotNullable().WithDefaultValue(true);
 
             Create.UniqueConstraint($"uq_{table}_code")
-                .OnTable(table).Columns("code");
+                .OnTable(table).WithSchema("inventory").Columns("code");
             Create.Index($"ix_{table}_name")
                 .OnTable(table).InSchema("inventory").OnColumn("name").Ascending()
                 .WithOptions().NonClustered();

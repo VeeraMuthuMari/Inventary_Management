@@ -1,8 +1,9 @@
-using System.Data;
+using System.Data.Common;
 
 namespace Inventory.DAL.Database;
 
 public interface IDbConnectionFactory
 {
-    Task<IDbConnection> CreateOpenConnectionAsync(CancellationToken cancellationToken = default);
+    DbConnection CreateConnection();
+    Task<DbConnection> CreateOpenConnectionAsync(CancellationToken cancellationToken = default);
 }

@@ -47,7 +47,7 @@ public sealed class PurchaseModuleMigration : Migration
             .WithColumn("updated_date").AsDateTimeOffset().Nullable();
 
         Create.UniqueConstraint("uq_purchase_document_number")
-            .OnTable("purchase_document").Columns("document_type", "document_number");
+            .OnTable("purchase_document").WithSchema("inventory").Columns("document_type", "document_number");
 
         Create.Table("purchase_document_detail")
             .InSchema("inventory")
@@ -78,7 +78,7 @@ public sealed class PurchaseModuleMigration : Migration
             .WithColumn("posted_by").AsInt64().Nullable();
 
         Create.UniqueConstraint("uq_purchase_document_post_key")
-            .OnTable("purchase_document_post").Columns("document_id", "posting_key");
+            .OnTable("purchase_document_post").WithSchema("inventory").Columns("document_id", "posting_key");
 
         Create.Table("stock_ledger")
             .InSchema("inventory")
@@ -104,7 +104,7 @@ public sealed class PurchaseModuleMigration : Migration
             .WithColumn("updated_date").AsDateTimeOffset().NotNullable().WithDefault(SystemMethods.CurrentUTCDateTime);
 
         Create.PrimaryKey("pk_stock_balance")
-            .OnTable("stock_balance").Columns("product_id", "warehouse_id");
+            .OnTable("stock_balance").WithSchema("inventory").Columns("product_id", "warehouse_id");
     }
 
     public override void Down()

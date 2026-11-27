@@ -58,7 +58,6 @@ public sealed class DbTransactionManager : IDbTransactionManager
             await RollbackAsync();
 
         await ((NpgsqlTransaction)Transaction).DisposeAsync();
-        await ((NpgsqlConnection)Connection).DisposeAsync();
         _disposed = true;
     }
 }

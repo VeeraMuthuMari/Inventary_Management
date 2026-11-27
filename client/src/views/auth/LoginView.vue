@@ -2,6 +2,7 @@
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
+import { getAuthErrorMessage } from '../../services/auth/auth.service'
 import { useUiStore } from '../../stores/ui'
 import AppTextField from '../../components/inputs/AppTextField.vue'
 import { required, minLength } from '../../validations/rules'
@@ -21,8 +22,7 @@ async function submit(): Promise<void> {
     await auth.login(credentials)
     await router.replace(typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard')
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unable to sign in.'
-    ui.notify(message, 'error')
+    ui.notify(getAuthErrorMessage(error), 'error')
   }
 }
 </script>

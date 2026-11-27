@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/.env
+**/.env.*
+!.env.example
+*.user
+*.suo
+.vs/
+.idea/
+node_modules/
+dist/

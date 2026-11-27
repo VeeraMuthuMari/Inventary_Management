@@ -1,0 +1,67 @@
+:root {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #1f2937;
+  background: #f4f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+.app-main {
+  background: #f4f7fb;
+}
+
+.app-header {
+  width: 100%;
+  max-width: 100%;
+}
+
+.sidebar-brand {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px;
+}
+
+.sidebar-menu {
+  padding-top: 12px;
+}
+
+.sidebar-menu .v-list-item {
+  color: #d8e2ee;
+  margin-bottom: 3px;
+}
+
+.sidebar-menu .v-list-item:hover,
+.sidebar-menu .menu-active {
+  color: #ffffff;
+  background: rgba(47, 117, 181, 0.48);
+}
+
+.auth-background {
+  min-height: 100vh;
+  background:
+    linear-gradient(135deg, rgba(23, 40, 61, 0.96), rgba(31, 78, 121, 0.88)),
+    #17283d;
+}
+
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.auth-card {
+  border: 1px solid rgba(31, 78, 121, 0.08);
+}

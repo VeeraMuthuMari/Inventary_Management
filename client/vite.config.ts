@@ -1,17 +1,28 @@
 import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [vue()],
-  server: {
-    host: '0.0.0.0',
-    port: 5173,
-    proxy: {
-      '/api/v1': {
-        target: 'http://127.0.0.1:5258',
-        changeOrigin: true,
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  const configuredApiUrl = env.VITE_API_BASE_URL
+  const proxyTarget = configuredApiUrl?.startsWith('http')
+    ? new URL(configuredApiUrl).origin
+    : 'http://127.0.0.1:5258'
+
+  return {
+    plugins: [vue()],
+    server: {
+      host: '0.0.0.0',
+      port: 5173,
+      watch: {
+        usePolling: true,
+        interval: 1000,
+      },
+      proxy: {
+        '/api/v1': {
+          target: proxyTarget,
+          changeOrigin: true,
+        },
       },
     },
-  },
+  }
 })

@@ -64,10 +64,10 @@ try
 
     if (isMigrationCommand)
     {
-        using var scope = app.Services.CreateScope();
+        await using var scope = app.Services.CreateAsyncScope();
         var runner = scope.ServiceProvider.GetRequiredService<IInventoryMigrationRunner>();
         await runner.MigrateUpAsync();
-        await app.Services.GetRequiredService<AuthService>().EnsureBootstrapAdminAsync();
+        await scope.ServiceProvider.GetRequiredService<AuthService>().EnsureBootstrapAdminAsync();
         Log.Information("Migration command completed.");
         return;
     }
@@ -94,7 +94,8 @@ try
         {
             try
             {
-                await app.Services.GetRequiredService<AuthService>().EnsureBootstrapAdminAsync();
+                await using var scope = app.Services.CreateAsyncScope();
+                await scope.ServiceProvider.GetRequiredService<AuthService>().EnsureBootstrapAdminAsync();
             }
             catch (Exception exception)
             {

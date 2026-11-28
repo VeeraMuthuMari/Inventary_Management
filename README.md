@@ -43,6 +43,15 @@ change an existing account's password.
 Start the API and client, then sign in at `http://localhost:5173/auth/login` with the
 bootstrap username and password configured above.
 
+For normal local development, run `npm run dev` from `client`. It starts
+`Inventory.API` on port 5258, waits until the API is ready, and then starts the
+Vite client. Stop both processes with Ctrl+C. If the API is already running, the
+client reuses it.
+
+Set `VITE_API_BASE_URL` in `client/.env` to the API address for your machine,
+for example `http://192.168.1.127:5258/api/v1`. The Vite proxy follows this
+address, and the API binds to all network interfaces on port 5258.
+
 Build and test:
 
 ```bash
@@ -72,7 +81,8 @@ dotnet run
 ```
 
 The Development launch profile uses polling for .NET file watching to avoid Linux
-inotify limits. If running without the launch profile, use:
+inotify limits. Vite also uses polling for file watching to avoid watcher limits.
+If running the API without the launch profile, use:
 
 ```bash
 DOTNET_USE_POLLING_FILE_WATCHER=1 dotnet run
@@ -87,11 +97,9 @@ The backend binds to `0.0.0.0:5258` and the frontend binds to `0.0.0.0:5173`.
 The frontend proxies `/api/v1` to the backend.
 
 ```bash
-cd server/Inventory.API
-ASPNETCORE_URLS=http://0.0.0.0:5258 dotnet run --no-build
-
 cd client
 npm run dev -- --host 0.0.0.0
 ```
 
-Open `http://<server-ip>:5173` from another device on the network.
+This starts both services. Open `http://<server-ip>:5173` from another device on
+the network.

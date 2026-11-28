@@ -15,7 +15,7 @@
             "requireExactSource": false,
             "env": {
                 "ASPNETCORE_ENVIRONMENT": "Development",
-                "ASPNETCORE_URLS": "https://192.168.1.127:5000;https://localhost:5000"
+                "ASPNETCORE_URLS": "https://192.168.1.127:5258;https://localhost:5258"
             }
         },
         {

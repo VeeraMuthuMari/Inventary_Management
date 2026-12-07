@@ -27,6 +27,7 @@ export interface SalesDocumentRequest {
   discountAmount: number
   additionalCharges: number
   receivedAmount: number
+  paymentMode?: string
   notes?: string
   lines: SalesLine[]
 }

@@ -29,45 +29,71 @@ async function submit(): Promise<void> {
 
 <template>
   <div class="auth-page">
-    <v-card width="420" elevation="8" rounded="lg" class="auth-card">
-      <v-card-text class="pa-8">
-        <div class="d-flex align-center mb-8">
-          <v-avatar color="primary" size="48" rounded="lg">
-            <v-icon color="white" size="28">mdi-package-variant</v-icon>
-          </v-avatar>
-          <div class="ml-3">
-            <div class="text-h6 font-weight-bold">Inventory ERP</div>
-            <div class="text-caption text-medium-emphasis">Sign in to your account</div>
-          </div>
-        </div>
+    <section class="auth-showcase">
+      <div class="auth-brand">
+        <span class="auth-brand-mark"><v-icon size="22">mdi-cube-scan</v-icon></span>
+        <span class="auth-brand-copy">
+          <strong>INVENTORY</strong>
+          <span>BUSINESS MANAGEMENT</span>
+        </span>
+      </div>
 
-        <v-form ref="form" @submit.prevent="submit">
+      <div class="auth-showcase-content">
+        <div class="auth-kicker"><span /> ONE CLEAR VIEW OF YOUR BUSINESS</div>
+        <h1>Make every movement count.</h1>
+        <p>
+          Bring purchasing, sales, stock and accounts together in a calmer,
+          more connected workspace.
+        </p>
+      </div>
+
+      <div class="auth-capability-row">
+        <span class="auth-capability"><v-icon size="15">mdi-package-variant-closed</v-icon> Inventory</span>
+        <span class="auth-capability"><v-icon size="15">mdi-swap-horizontal</v-icon> Operations</span>
+        <span class="auth-capability"><v-icon size="15">mdi-chart-box-outline</v-icon> Business insights</span>
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-form-card">
+        <div class="auth-form-eyebrow">Your business workspace</div>
+        <h2>Welcome back</h2>
+        <p>Sign in with your account details to continue.</p>
+
+        <v-form ref="form" class="auth-login-form" @submit.prevent="submit">
+          <div class="auth-form-label">Username</div>
           <AppTextField
             v-model="credentials.username"
-            label="Username"
+            label="Enter your username"
             prepend-icon="mdi-account-outline"
             :rules="[rules.required()]"
           />
+          <div class="auth-form-label mt-2">Password</div>
           <AppTextField
             v-model="credentials.password"
-            label="Password"
+            label="Enter your password"
             type="password"
             prepend-icon="mdi-lock-outline"
             :rules="rules.password"
-            class="mt-3"
           />
           <v-btn
             type="submit"
             block
             color="primary"
             size="large"
-            class="mt-6"
+            class="auth-submit mt-3"
             :loading="auth.isLoading"
           >
             Sign in
+            <v-icon end size="17">mdi-arrow-right</v-icon>
           </v-btn>
         </v-form>
-      </v-card-text>
-    </v-card>
+
+        <div class="auth-secure-note">
+          <v-icon size="15">mdi-shield-lock-outline</v-icon>
+          Your workspace is protected by secure sign-in
+        </div>
+      </div>
+    </section>
   </div>
 </template>

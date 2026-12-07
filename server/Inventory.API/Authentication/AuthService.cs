@@ -32,7 +32,15 @@ public sealed class AuthService(
                 new() { Id = 12, Title = "Products", Icon = "mdi-package-variant", Route = "/masters/product", Active = true, Order = 2 },
                 new() { Id = 13, Title = "Brands", Icon = "mdi-tag-outline", Route = "/masters/brand", Active = true, Order = 3 },
                 new() { Id = 14, Title = "Units", Icon = "mdi-ruler", Route = "/masters/unit", Active = true, Order = 4 },
-                new() { Id = 15, Title = "Warehouses", Icon = "mdi-warehouse", Route = "/masters/warehouse", Active = true, Order = 5 }
+                new() { Id = 15, Title = "Warehouses", Icon = "mdi-warehouse", Route = "/masters/warehouse", Active = true, Order = 5 },
+                new() { Id = 16, Title = "Company", Icon = "mdi-office-building-outline", Route = "/masters/company", Active = true, Order = 6 },
+                new() { Id = 17, Title = "Branches", Icon = "mdi-source-branch", Route = "/masters/branch", Active = true, Order = 7 },
+                new() { Id = 18, Title = "Customers", Icon = "mdi-account-outline", Route = "/masters/customer", Active = true, Order = 8 },
+                new() { Id = 19, Title = "Suppliers", Icon = "mdi-account-tie-outline", Route = "/masters/supplier", Active = true, Order = 9 },
+                new() { Id = 20, Title = "Taxes", Icon = "mdi-percent", Route = "/masters/tax", Active = true, Order = 10 },
+                new() { Id = 21, Title = "Payment Modes", Icon = "mdi-credit-card-outline", Route = "/masters/payment-mode", Active = true, Order = 11 },
+                new() { Id = 22, Title = "Expense Categories", Icon = "mdi-tag-text-outline", Route = "/masters/expense-category", Active = true, Order = 12 },
+                new() { Id = 23, Title = "Roles", Icon = "mdi-shield-account-outline", Route = "/masters/role", Active = true, Order = 13 }
             ]
         },
         new()
@@ -62,7 +70,8 @@ public sealed class AuthService(
                 new() { Id = 31, Title = "Quotations", Icon = "mdi-file-document-outline", Route = "/sales/quotation", Active = true, Order = 1 },
                 new() { Id = 32, Title = "Sales Orders", Icon = "mdi-cart-outline", Route = "/sales/order", Active = true, Order = 2 },
                 new() { Id = 33, Title = "Deliveries", Icon = "mdi-truck-fast-outline", Route = "/sales/delivery", Active = true, Order = 3 },
-                new() { Id = 34, Title = "Sales Invoices", Icon = "mdi-receipt-text-outline", Route = "/sales/invoice", Active = true, Order = 4 }
+                new() { Id = 34, Title = "Sales Invoices", Icon = "mdi-receipt-text-outline", Route = "/sales/invoice", Active = true, Order = 4 },
+                new() { Id = 35, Title = "POS Billing", Icon = "mdi-point-of-sale", Route = "/sales/pos", Active = true, Order = 5 }
             ]
         },
         new()
@@ -76,6 +85,19 @@ public sealed class AuthService(
             [
                 new() { Id = 41, Title = "Stock", Icon = "mdi-package-variant-closed", Route = "/inventory", Active = true, Order = 1 },
                 new() { Id = 42, Title = "Movements", Icon = "mdi-swap-horizontal", Route = "/inventory/movements", Active = true, Order = 2 }
+            ]
+        },
+        new()
+        {
+            Id = 5,
+            Title = "Accounts",
+            Icon = "mdi-calculator-variant-outline",
+            Active = true,
+            Order = 5,
+            Children =
+            [
+                new() { Id = 51, Title = "Accounts & Finance", Icon = "mdi-cash-multiple", Route = "/accounts", Active = true, Order = 1 },
+                new() { Id = 52, Title = "Outstanding", Icon = "mdi-alert-circle-outline", Route = "/accounts", Active = true, Order = 2 }
             ]
         }
     ];

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import AppPageHeader from '../../components/common/AppPageHeader.vue'
 import AppSearch from '../../components/common/AppSearch.vue'
 import AppDataTable from '../../components/tables/AppDataTable.vue'
 import AppConfirmDialog from '../../components/dialogs/AppConfirmDialog.vue'
+import MasterRecordDialog from './MasterRecordDialog.vue'
 import { useUiStore } from '../../stores/ui'
 import { masterService } from '../../services/api/master.service'
 import { masterDefinitions, type MasterRecord } from '../../types/master.types'
@@ -18,12 +18,15 @@ const definition = computed(() =>
 )
 const items = ref<MasterRecord[]>([])
 const search = ref('')
+const activeTab = ref<'all' | 'active' | 'history'>('all')
 const page = ref(1)
 const pageSize = ref(20)
 const totalItems = ref(0)
 const loading = ref(false)
 const deleteDialog = ref(false)
 const deleteTarget = ref<MasterRecord | null>(null)
+const recordDialog = ref(false)
+const editingRecordId = ref<number | null>(null)
 
 const headers = [
   { title: 'Code', key: 'code', sortable: true },
@@ -35,7 +38,15 @@ const headers = [
 async function load(): Promise<void> {
   loading.value = true
   try {
-    const { data } = await masterService.list(masterKey.value, page.value, pageSize.value, search.value)
+    const { data } = await masterService.list(
+      masterKey.value,
+      page.value,
+      pageSize.value,
+      search.value,
+      'name',
+      'ASC',
+      activeTab.value === 'all' ? undefined : activeTab.value === 'active',
+    )
     if (data.success && data.data) {
       items.value = data.data.items
       totalItems.value = data.data.totalCount
@@ -46,11 +57,13 @@ async function load(): Promise<void> {
 }
 
 function create(): void {
-  void router.push({ name: 'master-create', params: { masterKey: masterKey.value } })
+  editingRecordId.value = null
+  recordDialog.value = true
 }
 
 function edit(item: MasterRecord): void {
-  void router.push({ name: 'master-edit', params: { masterKey: masterKey.value, id: item.id } })
+  editingRecordId.value = item.id
+  recordDialog.value = true
 }
 
 function view(item: MasterRecord): void {
@@ -71,48 +84,90 @@ async function confirmDelete(): Promise<void> {
   await load()
 }
 
-watch([masterKey, page, pageSize, search], () => void load(), { immediate: true })
+watch(activeTab, () => {
+  page.value = 1
+})
+watch(
+  () => route.query.create,
+  (createQuery) => {
+    if (createQuery !== 'new') return
+    create()
+    void router.replace({ name: 'master-list', params: { masterKey: masterKey.value } })
+  },
+  { immediate: true },
+)
+watch([masterKey, page, pageSize, search, activeTab], () => void load(), { immediate: true })
 </script>
 
 <template>
-  <div class="pa-6 pa-md-8">
-    <AppPageHeader :title="definition?.title ?? 'Masters'" subtitle="Manage master data">
-      <template #actions>
-        <v-btn color="primary" prepend-icon="mdi-plus" @click="create">Create</v-btn>
-      </template>
-    </AppPageHeader>
+  <div class="master-workspace">
+    <header class="workspace-heading">
+      <div>
+        <div class="record-breadcrumb">Masters <span>/</span> {{ definition?.title ?? 'Records' }}</div>
+        <h1>{{ definition?.title ?? 'Master records' }}</h1>
+        <p>Search, review and maintain your {{ (definition?.title ?? 'master').toLowerCase() }} records.</p>
+      </div>
+      <div class="workspace-heading-actions">
+        <v-btn variant="outlined" prepend-icon="mdi-refresh" :loading="loading" @click="load">Refresh</v-btn>
+        <v-btn class="workspace-primary-action" color="primary" prepend-icon="mdi-plus" @click="create">Add New</v-btn>
+      </div>
+    </header>
 
-    <v-row class="mb-4">
-      <v-col cols="12" md="4">
-        <AppSearch v-model="search" />
-      </v-col>
-    </v-row>
+    <div class="master-workspace-grid">
+      <aside class="workspace-filters">
+        <div class="workspace-filter-title"><v-icon size="18">mdi-filter-variant</v-icon> Filters</div>
+        <div class="workspace-filter-group">
+          <div class="workspace-filter-label">Record status</div>
+          <v-btn-toggle v-model="activeTab" class="workspace-status-filter" mandatory divided>
+            <v-btn value="all" size="small">All records</v-btn>
+            <v-btn value="active" size="small">Active</v-btn>
+            <v-btn value="history" size="small">Inactive</v-btn>
+          </v-btn-toggle>
+        </div>
+        <v-divider class="my-4" />
+        <div class="workspace-filter-label">Current result</div>
+        <div class="workspace-result-count">{{ totalItems }}</div>
+        <div class="text-caption text-medium-emphasis">matching records</div>
+      </aside>
 
-    <AppDataTable
-      :headers="headers"
-      :items="items"
-      :loading="loading"
-      :total-items="totalItems"
-      v-model:page="page"
-      v-model:items-per-page="pageSize"
-    >
-      <template #item.isActive="{ item }">
-        <v-chip :color="item.isActive ? 'success' : 'error'" size="small">
-          {{ item.isActive ? 'Active' : 'Inactive' }}
-        </v-chip>
-      </template>
-      <template #item.actions="{ item }">
-        <v-btn icon="mdi-eye-outline" variant="text" size="small" @click="view(item)" />
-        <v-btn icon="mdi-pencil-outline" variant="text" size="small" @click="edit(item)" />
-        <v-btn icon="mdi-delete-outline" variant="text" size="small" color="error" @click="requestDelete(item)" />
-      </template>
-    </AppDataTable>
+      <section class="master-results">
+        <div class="master-results-toolbar">
+          <AppSearch v-model="search" />
+          <span class="text-caption text-medium-emphasis">{{ totalItems }} records</span>
+        </div>
+        <AppDataTable
+          :headers="headers"
+          :items="items"
+          :loading="loading"
+          :total-items="totalItems"
+          v-model:page="page"
+          v-model:items-per-page="pageSize"
+        >
+          <template #item.isActive="{ item }">
+            <v-chip :color="item.isActive ? 'success' : 'error'" size="small" variant="tonal">
+              {{ item.isActive ? 'Active' : 'Inactive' }}
+            </v-chip>
+          </template>
+          <template #item.actions="{ item }">
+            <v-btn icon="mdi-eye-outline" variant="text" size="small" aria-label="View record" @click="view(item)" />
+            <v-btn icon="mdi-pencil-outline" variant="text" size="small" aria-label="Edit record" @click="edit(item)" />
+            <v-btn icon="mdi-delete-outline" variant="text" size="small" color="error" aria-label="Deactivate record" @click="requestDelete(item)" />
+          </template>
+        </AppDataTable>
+      </section>
+    </div>
 
     <AppConfirmDialog
       v-model="deleteDialog"
       title="Delete master record"
       :text="`Delete ${deleteTarget?.name ?? 'this record'}?`"
       @confirm="confirmDelete"
+    />
+    <MasterRecordDialog
+      v-model="recordDialog"
+      :master-key="masterKey"
+      :record-id="editingRecordId"
+      @saved="load"
     />
   </div>
 </template>

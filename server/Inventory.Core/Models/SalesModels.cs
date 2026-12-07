@@ -22,6 +22,7 @@ public sealed class SalesDocumentRequest
     public decimal DiscountAmount { get; set; }
     public decimal AdditionalCharges { get; set; }
     public decimal ReceivedAmount { get; set; }
+    public string? PaymentMode { get; set; }
     public string? Notes { get; set; }
     public List<SalesDocumentLine> Lines { get; set; } = [];
 }

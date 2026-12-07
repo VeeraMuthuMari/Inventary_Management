@@ -31,6 +31,41 @@ export interface MasterField {
 }
 
 export const masterDefinitions: MasterDefinition[] = [
+  { key: 'company', title: 'Company', fields: [
+    { key: 'address', label: 'Address', type: 'text' },
+    { key: 'phoneNumber', label: 'Phone Number', type: 'text' },
+    { key: 'email', label: 'Email', type: 'text' },
+    { key: 'gstin', label: 'GSTIN', type: 'text' },
+    { key: 'pan', label: 'PAN', type: 'text' },
+    { key: 'financialYear', label: 'Financial Year', type: 'text' },
+    { key: 'currency', label: 'Currency', type: 'text' },
+  ] },
+  { key: 'branch', title: 'Branch', fields: [
+    { key: 'address', label: 'Address', type: 'text' },
+    { key: 'phoneNumber', label: 'Phone Number', type: 'text' },
+    { key: 'email', label: 'Email', type: 'text' },
+  ] },
+  { key: 'customer', title: 'Customer', fields: [
+    { key: 'customerType', label: 'Customer Type', type: 'text', required: true },
+    { key: 'mobileNumber', label: 'Mobile Number', type: 'text' },
+    { key: 'email', label: 'Email', type: 'text' },
+    { key: 'address', label: 'Address', type: 'text' },
+    { key: 'gstin', label: 'GSTIN', type: 'text' },
+    { key: 'creditLimit', label: 'Credit Limit', type: 'number' },
+    { key: 'openingBalance', label: 'Opening Balance', type: 'number' },
+    { key: 'paymentTerms', label: 'Payment Terms', type: 'text' },
+  ] },
+  { key: 'supplier', title: 'Supplier', fields: [
+    { key: 'contactPerson', label: 'Contact Person', type: 'text' },
+    { key: 'mobileNumber', label: 'Mobile Number', type: 'text' },
+    { key: 'email', label: 'Email', type: 'text' },
+    { key: 'address', label: 'Address', type: 'text' },
+    { key: 'gstin', label: 'GSTIN', type: 'text' },
+    { key: 'openingBalance', label: 'Opening Balance', type: 'number' },
+    { key: 'paymentTerms', label: 'Payment Terms', type: 'text' },
+  ] },
+  { key: 'expense-category', title: 'Expense Category', fields: [] },
+  { key: 'role', title: 'Role', fields: [{ key: 'permissions', label: 'Permissions', type: 'text' }] },
   { key: 'category', title: 'Category', fields: [{ key: 'color', label: 'Color', type: 'text' }] },
   { key: 'sub-category', title: 'Sub Category', fields: [{ key: 'categoryId', label: 'Category', type: 'number' }] },
   { key: 'product', title: 'Product', fields: [

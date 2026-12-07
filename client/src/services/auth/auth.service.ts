@@ -23,7 +23,7 @@ export interface LoginResponse {
 export function getAuthErrorMessage(error: unknown): string {
   if (axios.isAxiosError<ApiResponse<unknown>>(error)) {
     if (error.response?.status === 502)
-      return 'The API server is not reachable. Start Inventory.API on port 5258 and try again.'
+      return 'The API server is not reachable. Start the project with "npm run dev" from the client directory.'
     const response = error.response?.data
     if (response?.message) return response.message
     if (response?.errors?.length) return response.errors.join(' ')

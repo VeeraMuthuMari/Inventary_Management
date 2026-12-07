@@ -12,6 +12,12 @@ public sealed class MasterRepository : IMasterRepository
     private static readonly IReadOnlyDictionary<string, string> Tables =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
+            ["company"] = "company",
+            ["branch"] = "branch",
+            ["customer"] = "customer",
+            ["supplier"] = "supplier",
+            ["expense-category"] = "expense_category",
+            ["role"] = "role",
             ["category"] = "category",
             ["sub-category"] = "sub_category",
             ["product"] = "product",
@@ -73,10 +79,11 @@ public sealed class MasterRepository : IMasterRepository
         var countSql = $"""
             SELECT COUNT(*)
             FROM inventory.{table}
-            WHERE (@search IS NULL OR code ILIKE @search OR name ILIKE @search);
+            WHERE (@search IS NULL OR code ILIKE @search OR name ILIKE @search)
+              AND (@isActive IS NULL OR is_active = @isActive);
             """;
         var total = await dbConnection.ExecuteScalarAsync<long>(
-            new CommandDefinition(countSql, new { search }, cancellationToken: cancellationToken));
+            new CommandDefinition(countSql, new { search, isActive = request.IsActive }, cancellationToken: cancellationToken));
 
         var listSql = $"""
             SELECT id, code, name, description,
@@ -86,13 +93,14 @@ public sealed class MasterRepository : IMasterRepository
                    is_active AS isactive
             FROM inventory.{table}
             WHERE (@search IS NULL OR code ILIKE @search OR name ILIKE @search)
+              AND (@isActive IS NULL OR is_active = @isActive)
             ORDER BY {sortColumn} {sortDirection}, id DESC
             LIMIT @pageSize OFFSET @offset;
             """;
         var rows = await dbConnection.QueryAsync<MasterRow>(
             new CommandDefinition(
                 listSql,
-                new { search, pageSize = request.PageSize, offset },
+                new { search, isActive = request.IsActive, pageSize = request.PageSize, offset },
                 cancellationToken: cancellationToken));
 
         return new PagedResponse<MasterDto>

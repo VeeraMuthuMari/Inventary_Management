@@ -4,6 +4,7 @@ using Inventory.API.HealthChecks;
 using Inventory.API.Middleware;
 using Inventory.BL.Migrations;
 using Inventory.DAL.Database;
+using Inventory.DAL.Seeding;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -68,6 +69,8 @@ try
         var runner = scope.ServiceProvider.GetRequiredService<IInventoryMigrationRunner>();
         await runner.MigrateUpAsync();
         await scope.ServiceProvider.GetRequiredService<AuthService>().EnsureBootstrapAdminAsync();
+        await scope.ServiceProvider.GetRequiredService<IDemoDataSeeder>()
+            .SeedAsync(app.Environment.IsDevelopment());
         Log.Information("Migration command completed.");
         return;
     }
@@ -96,6 +99,8 @@ try
             {
                 await using var scope = app.Services.CreateAsyncScope();
                 await scope.ServiceProvider.GetRequiredService<AuthService>().EnsureBootstrapAdminAsync();
+                await scope.ServiceProvider.GetRequiredService<IDemoDataSeeder>()
+                    .SeedAsync(app.Environment.IsDevelopment());
             }
             catch (Exception exception)
             {

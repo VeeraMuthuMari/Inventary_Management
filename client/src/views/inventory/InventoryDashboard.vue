@@ -1,26 +1,40 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import AppPageHeader from '../../components/common/AppPageHeader.vue'
 import AppDataTable from '../../components/tables/AppDataTable.vue'
 import { inventoryService } from '../../services/api/inventory.service'
 import type { StockBalance, StockLedgerEntry } from '../../types/inventory.types'
+import { useMasterOptions } from '../../composables/useMasterOptions'
 
 const stock = ref<StockBalance[]>([])
 const lowStock = ref<StockBalance[]>([])
 const ledger = ref<StockLedgerEntry[]>([])
 const loading = ref(false)
+const masters = useMasterOptions()
+const stockRows = computed(() => stock.value.map((item) => ({
+  ...item,
+  productName: masters.find('product', item.productId)?.name ?? `Item #${item.productId}`,
+  warehouseName: masters.find('warehouse', item.warehouseId)?.name ?? `Warehouse #${item.warehouseId}`,
+})))
+const ledgerRows = computed(() => ledger.value.map((item) => ({
+  ...item,
+  productName: masters.find('product', item.productId)?.name ?? `Item #${item.productId}`,
+  warehouseName: item.warehouseId
+    ? masters.find('warehouse', item.warehouseId)?.name ?? `Warehouse #${item.warehouseId}`
+    : '—',
+})))
 
 const stockHeaders = [
-  { title: 'Product', key: 'productId' },
-  { title: 'Warehouse', key: 'warehouseId' },
+  { title: 'Item', key: 'productName' },
+  { title: 'Warehouse', key: 'warehouseName' },
   { title: 'Quantity', key: 'quantity' },
   { title: 'Average Cost', key: 'weightedAverageCost' },
   { title: 'Stock Value', key: 'stockValue' },
 ]
 const ledgerHeaders = [
   { title: 'Movement', key: 'movementType' },
-  { title: 'Product', key: 'productId' },
-  { title: 'Warehouse', key: 'warehouseId' },
+  { title: 'Item', key: 'productName' },
+  { title: 'Warehouse', key: 'warehouseName' },
   { title: 'Quantity', key: 'quantity' },
   { title: 'Unit Cost', key: 'unitCost' },
   { title: 'Reference', key: 'referenceType' },
@@ -33,6 +47,7 @@ async function load(): Promise<void> {
       inventoryService.stock(),
       inventoryService.lowStock(),
       inventoryService.ledger(),
+      masters.load(['product', 'warehouse']),
     ])
     if (stockResponse.data.success && stockResponse.data.data) stock.value = stockResponse.data.data.items
     if (lowResponse.data.success && lowResponse.data.data) lowStock.value = lowResponse.data.data.items
@@ -71,11 +86,11 @@ onMounted(load)
 
     <v-card border="sm" elevation="0" rounded="lg" class="mt-6 pa-4">
       <div class="text-subtitle-1 font-weight-bold mb-3">Current Stock</div>
-      <AppDataTable :headers="stockHeaders" :items="stock" :loading="loading" :total-items="stock.length" />
+      <AppDataTable :headers="stockHeaders" :items="stockRows" :loading="loading" :total-items="stock.length" />
     </v-card>
     <v-card border="sm" elevation="0" rounded="lg" class="mt-6 pa-4">
       <div class="text-subtitle-1 font-weight-bold mb-3">Recent Ledger</div>
-      <AppDataTable :headers="ledgerHeaders" :items="ledger" :loading="loading" :total-items="ledger.length" />
+      <AppDataTable :headers="ledgerHeaders" :items="ledgerRows" :loading="loading" :total-items="ledger.length" />
     </v-card>
   </div>
 </template>

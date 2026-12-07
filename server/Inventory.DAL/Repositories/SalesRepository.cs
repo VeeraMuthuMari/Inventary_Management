@@ -140,10 +140,10 @@ public sealed class SalesRepository : ISalesRepository
                     INSERT INTO inventory.sales_document
                         (document_type, document_number, document_date, customer_id, reference_document_id,
                          branch_id, warehouse_id, status, subtotal, discount_amount, tax_amount,
-                         additional_charges, grand_total, received_amount, notes)
+                         additional_charges, grand_total, received_amount, payment_mode, notes)
                     VALUES (@documentType, @documentNumber, @documentDate, @customerId, @referenceDocumentId,
                             @branchId, @warehouseId, 'Draft', @subtotal, @discountAmount, @taxAmount,
-                            @additionalCharges, @grandTotal, @receivedAmount, @notes)
+                            @additionalCharges, @grandTotal, @receivedAmount, @paymentMode, @notes)
                     RETURNING id;
                     """,
                     new
@@ -161,6 +161,7 @@ public sealed class SalesRepository : ISalesRepository
                         additionalCharges = request.AdditionalCharges,
                         grandTotal,
                         receivedAmount = request.ReceivedAmount,
+                        paymentMode = request.PaymentMode,
                         notes = request.Notes
                     },
                     transaction,

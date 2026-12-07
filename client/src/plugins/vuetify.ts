@@ -14,19 +14,38 @@ export default createVuetify({
     sets: { mdi },
   },
   theme: {
-    defaultTheme: 'inventoryLight',
+    defaultTheme: localStorage.getItem('inventory-theme') === 'inventoryDark'
+      ? 'inventoryDark'
+      : 'inventoryLight',
     themes: {
       inventoryLight: {
         dark: false,
         colors: {
-          primary: '#1f4e78',
-          secondary: '#64748b',
+          primary: '#ff385c',
+          secondary: '#646464',
           surface: '#ffffff',
-          background: '#f4f7fb',
-          success: '#14805e',
+          background: '#f7f7f7',
+          'surface-variant': '#f1f1f1',
+          'on-surface': '#222222',
+          success: '#178a5b',
           warning: '#b7791f',
-          error: '#b42318',
-          info: '#2563eb',
+          error: '#c62845',
+          info: '#397a9e',
+        },
+      },
+      inventoryDark: {
+        dark: true,
+        colors: {
+          primary: '#ff6b81',
+          secondary: '#b7b7b7',
+          surface: '#202020',
+          background: '#141414',
+          'surface-variant': '#2b2b2b',
+          'on-surface': '#f7f7f7',
+          success: '#54c99a',
+          warning: '#f1bd72',
+          error: '#ff8498',
+          info: '#72b4d6',
         },
       },
     },
@@ -35,5 +54,12 @@ export default createVuetify({
     VBtn: { height: 40, class: 'text-none' },
     VTextField: { variant: 'outlined', density: 'comfortable' },
     VSelect: { variant: 'outlined', density: 'comfortable' },
+    VAutocomplete: { variant: 'outlined', density: 'comfortable' },
+    VCombobox: { variant: 'outlined', density: 'comfortable' },
+    VTextarea: { variant: 'outlined', density: 'comfortable' },
+    VFileInput: { variant: 'outlined', density: 'comfortable' },
+    VCheckbox: { color: 'primary', density: 'comfortable' },
+    VRadio: { color: 'primary' },
+    VSwitch: { color: 'primary' },
   },
 })

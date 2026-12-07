@@ -22,7 +22,7 @@ defineEmits<{
 </script>
 
 <template>
-  <v-card border="sm" elevation="0">
+  <v-card class="erp-data-table" elevation="0">
     <v-data-table-server
       :headers="props.headers"
       :items="props.items"

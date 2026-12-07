@@ -7,6 +7,7 @@ import DashboardView from '../views/dashboard/DashboardView.vue'
 import MasterList from '../views/masters/MasterList.vue'
 import MasterForm from '../views/masters/MasterForm.vue'
 import MasterView from '../views/masters/MasterView.vue'
+import ProductForm from '../views/masters/ProductForm.vue'
 import PurchaseList from '../views/purchase/PurchaseList.vue'
 import PurchaseForm from '../views/purchase/PurchaseForm.vue'
 import PurchaseView from '../views/purchase/PurchaseView.vue'
@@ -18,6 +19,8 @@ import SalesReportView from '../views/sales/SalesReportView.vue'
 import InventoryDashboard from '../views/inventory/InventoryDashboard.vue'
 import InventoryMovementsList from '../views/inventory/InventoryMovementsList.vue'
 import InventoryMovementView from '../views/inventory/InventoryMovementView.vue'
+import AccountsView from '../views/accounts/AccountsView.vue'
+import PosView from '../views/sales/PosView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -41,6 +44,8 @@ const router = createRouter({
           component: DashboardView,
           meta: { breadcrumb: 'Dashboard' },
         },
+        { path: 'masters/product/create', name: 'product-create', component: ProductForm, meta: { breadcrumb: 'Masters/Product/Create' } },
+        { path: 'masters/product/:id/edit', name: 'product-edit', component: ProductForm, meta: { breadcrumb: 'Masters/Product/Edit' } },
         { path: 'masters/:masterKey', name: 'master-list', component: MasterList, meta: { breadcrumb: 'Masters' } },
         { path: 'masters/:masterKey/create', name: 'master-create', component: MasterForm, meta: { breadcrumb: 'Masters/Create' } },
         { path: 'masters/:masterKey/:id/edit', name: 'master-edit', component: MasterForm, meta: { breadcrumb: 'Masters/Edit' } },
@@ -63,6 +68,7 @@ const router = createRouter({
         { path: 'sales/return', name: 'sales-return', component: SalesList, meta: { breadcrumb: 'Sales/Return' } },
         { path: 'sales/credit-note', name: 'credit-note', component: SalesList, meta: { breadcrumb: 'Sales/Credit Note' } },
         { path: 'sales/receipt', name: 'customer-receipt', component: SalesList, meta: { breadcrumb: 'Sales/Receipt' } },
+        { path: 'sales/pos', name: 'sales-pos', component: PosView, meta: { breadcrumb: 'Sales/POS' } },
         { path: 'sales/:documentType/create', name: 'sales-create', component: SalesForm, meta: { breadcrumb: 'Sales/Create' } },
         { path: 'sales/:documentType/:id/edit', name: 'sales-edit', component: SalesForm, meta: { breadcrumb: 'Sales/Edit' } },
         { path: 'sales/document/:id', name: 'sales-view', component: SalesView, meta: { breadcrumb: 'Sales/View' } },
@@ -70,6 +76,7 @@ const router = createRouter({
         { path: 'inventory', name: 'inventory-dashboard', component: InventoryDashboard, meta: { breadcrumb: 'Inventory' } },
         { path: 'inventory/movements', name: 'inventory-movements', component: InventoryMovementsList, meta: { breadcrumb: 'Inventory/Movements' } },
         { path: 'inventory/movement/create', name: 'inventory-movement-create', component: InventoryMovementView, meta: { breadcrumb: 'Inventory/Movement/Create' } },
+        { path: 'accounts', name: 'accounts', component: AccountsView, meta: { breadcrumb: 'Accounts' } },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: '/dashboard' },

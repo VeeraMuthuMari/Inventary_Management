@@ -20,4 +20,5 @@ public class PagedRequest
     public string? Search { get; set; }
     public string? SortBy { get; set; }
     public string SortDirection { get; set; } = "ASC";
+    public bool? IsActive { get; set; }
 }

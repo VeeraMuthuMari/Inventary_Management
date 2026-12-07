@@ -5,6 +5,20 @@ export const useUiStore = defineStore('ui', () => {
   const snackbar = ref(false)
   const snackbarText = ref('')
   const snackbarColor = ref<'success' | 'error' | 'warning' | 'info'>('success')
+  const theme = ref<'inventoryLight' | 'inventoryDark'>(
+    localStorage.getItem('inventory-theme') === 'inventoryDark'
+      ? 'inventoryDark'
+      : 'inventoryLight',
+  )
+
+  function setTheme(nextTheme: 'inventoryLight' | 'inventoryDark'): void {
+    theme.value = nextTheme
+    localStorage.setItem('inventory-theme', nextTheme)
+  }
+
+  function toggleTheme(): void {
+    setTheme(theme.value === 'inventoryLight' ? 'inventoryDark' : 'inventoryLight')
+  }
 
   function notify(
     text: string,
@@ -15,5 +29,5 @@ export const useUiStore = defineStore('ui', () => {
     snackbar.value = true
   }
 
-  return { snackbar, snackbarText, snackbarColor, notify }
+  return { snackbar, snackbarText, snackbarColor, theme, setTheme, toggleTheme, notify }
 })

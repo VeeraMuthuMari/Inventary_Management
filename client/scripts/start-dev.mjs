@@ -6,10 +6,12 @@ import { loadEnv } from 'vite'
 
 const clientDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const apiDirectory = resolve(clientDirectory, '..', 'server', 'Inventory.API')
-const configuredApiUrl = loadEnv('development', clientDirectory, '').VITE_API_BASE_URL
-const apiOrigin = configuredApiUrl?.startsWith('http')
-  ? new URL(configuredApiUrl).origin
-  : 'http://127.0.0.1:5258'
+const clientEnv = loadEnv('development', clientDirectory, '')
+const configuredApiUrl = clientEnv.VITE_API_BASE_URL
+const apiOrigin = clientEnv.VITE_API_PROXY_TARGET
+  || (configuredApiUrl?.startsWith('http')
+    ? new URL(configuredApiUrl).origin
+    : 'http://127.0.0.1:5260')
 const apiUrl = new URL('/openapi/v1.json', apiOrigin).href
 const viteUrl = 'http://127.0.0.1:5173/@vite/client'
 const viteEntry = resolve(clientDirectory, 'node_modules', 'vite', 'bin', 'vite.js')
@@ -72,14 +74,14 @@ async function waitForApi(apiProcess) {
     await delay(500)
   }
 
-  throw new Error('Inventory.API did not become available on port 5258 within 120 seconds.')
+  throw new Error('Inventory.API did not become available on port 5260 within 120 seconds.')
 }
 
 async function start() {
   if (await apiIsAvailable()) {
-    console.log('Inventory.API is already running on port 5258.')
+    console.log('Inventory.API is already running on port 5260.')
   } else {
-    console.log('Starting Inventory.API on port 5258...')
+    console.log('Starting Inventory.API on port 5260...')
     const apiProcess = spawn(
       'dotnet',
       ['run', '--project', 'Inventory.API.csproj', '--launch-profile', 'http'],
@@ -87,7 +89,7 @@ async function start() {
         cwd: apiDirectory,
         env: {
           ...process.env,
-          ASPNETCORE_URLS: 'http://0.0.0.0:5258',
+          ASPNETCORE_URLS: 'http://0.0.0.0:5260',
           DOTNET_USE_POLLING_FILE_WATCHER: '1',
         },
         stdio: 'inherit',

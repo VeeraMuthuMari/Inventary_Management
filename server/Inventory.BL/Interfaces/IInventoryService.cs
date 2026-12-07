@@ -16,3 +16,8 @@ public interface IInventoryService
     Task ReserveAsync(long productId, long warehouseId, decimal quantity, string referenceType, long referenceId, CancellationToken cancellationToken = default);
     Task ReleaseAsync(string referenceType, long referenceId, CancellationToken cancellationToken = default);
 }
+
+public interface IErpDashboardService
+{
+    Task<ErpDashboardDto> GetAsync(CancellationToken cancellationToken = default);
+}

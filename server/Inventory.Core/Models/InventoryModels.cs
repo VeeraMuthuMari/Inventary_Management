@@ -64,3 +64,42 @@ public sealed class StockLedgerDto
     public long ReferenceId { get; init; }
     public DateTimeOffset CreatedDate { get; init; }
 }
+
+public sealed class ErpDashboardDto
+{
+    public decimal TotalSales { get; init; }
+    public decimal TotalPurchases { get; init; }
+    public decimal StockValue { get; init; }
+    public decimal NetProfit { get; init; }
+    public decimal CustomerOutstanding { get; init; }
+    public decimal SupplierOutstanding { get; init; }
+    public decimal TodaySales { get; init; }
+    public decimal TodayPurchases { get; init; }
+    public long TotalItems { get; init; }
+    public long LowStockItems { get; init; }
+    public long OutOfStockItems { get; init; }
+    public IReadOnlyCollection<MonthlyAmountDto> MonthlySales { get; init; } = [];
+    public IReadOnlyCollection<MonthlyAmountDto> MonthlyPurchases { get; init; } = [];
+    public IReadOnlyCollection<TopSellingItemDto> TopSellingItems { get; init; } = [];
+    public IReadOnlyCollection<StockCategoryDto> StockCategories { get; init; } = [];
+}
+
+public sealed class MonthlyAmountDto
+{
+    public string Month { get; init; } = string.Empty;
+    public decimal Amount { get; init; }
+}
+
+public sealed class TopSellingItemDto
+{
+    public long ProductId { get; init; }
+    public string ProductName { get; init; } = string.Empty;
+    public decimal Quantity { get; init; }
+    public decimal Amount { get; init; }
+}
+
+public sealed class StockCategoryDto
+{
+    public string CategoryName { get; init; } = string.Empty;
+    public decimal StockValue { get; init; }
+}

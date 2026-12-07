@@ -1,17 +1,22 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useDisplay } from 'vuetify'
 import { useRoute, useRouter } from 'vue-router'
 import AppPageHeader from '../../components/common/AppPageHeader.vue'
 import AppSearch from '../../components/common/AppSearch.vue'
 import AppDataTable from '../../components/tables/AppDataTable.vue'
 import AppConfirmDialog from '../../components/dialogs/AppConfirmDialog.vue'
+import SalesForm from './SalesForm.vue'
 import { useUiStore } from '../../stores/ui'
 import { salesService } from '../../services/api/sales.service'
 import { salesDocumentTypes, type SalesDocument } from '../../types/sales.types'
+import { useMasterOptions } from '../../composables/useMasterOptions'
 
 const route = useRoute()
 const router = useRouter()
+const { smAndDown } = useDisplay()
 const ui = useUiStore()
+const masters = useMasterOptions()
 const definition = computed(() => salesDocumentTypes.find((item) => item.route === String(route.name)))
 const documentType = computed(() => definition.value?.key)
 const items = ref<SalesDocument[]>([])
@@ -22,6 +27,8 @@ const totalItems = ref(0)
 const loading = ref(false)
 const cancelDialog = ref(false)
 const selected = ref<SalesDocument | null>(null)
+const editorOpen = ref(false)
+const editingId = ref<number | null>(null)
 
 const headers = [
   { title: 'Document', key: 'documentNumber' },
@@ -47,7 +54,8 @@ async function load(): Promise<void> {
 }
 
 function create(): void {
-  void router.push({ name: 'sales-create', params: { documentType: documentType.value } })
+  editingId.value = null
+  editorOpen.value = true
 }
 
 function view(item: SalesDocument): void {
@@ -55,7 +63,14 @@ function view(item: SalesDocument): void {
 }
 
 function edit(item: SalesDocument): void {
-  void router.push({ name: 'sales-edit', params: { id: item.id } })
+  editingId.value = item.id
+  editorOpen.value = true
+}
+
+async function onEditorSaved(): Promise<void> {
+  editorOpen.value = false
+  editingId.value = null
+  await load()
 }
 
 async function post(item: SalesDocument): Promise<void> {
@@ -98,15 +113,24 @@ async function confirmCancel(): Promise<void> {
 }
 
 watch([documentType, page, pageSize, search], () => void load(), { immediate: true })
+onMounted(() => {
+  void masters.load(['customer']).catch(() => ui.notify('Unable to load customer records.', 'error'))
+})
 </script>
 
 <template>
-  <div class="pa-6 pa-md-8">
-    <AppPageHeader :title="definition?.title ?? 'Sales'" subtitle="Quotation, order, delivery, invoice, return, credit and receipts">
-      <template #actions><v-btn color="primary" prepend-icon="mdi-plus" @click="create">Create</v-btn></template>
-    </AppPageHeader>
-    <v-row class="mb-4"><v-col cols="12" md="4"><AppSearch v-model="search" /></v-col></v-row>
+  <div class="erp-screen">
+    <section class="erp-panel">
+    <div class="erp-panel-toolbar">
+      <AppPageHeader :title="definition?.title ?? 'Sales'" subtitle="Quotation, order, delivery, invoice, return, credit and receipts" />
+      <div class="erp-toolbar-actions">
+        <AppSearch v-model="search" />
+        <v-btn class="erp-refresh-button" prepend-icon="mdi-refresh" @click="load">Refresh</v-btn>
+        <v-btn class="erp-add-button" prepend-icon="mdi-plus" @click="create">Add New</v-btn>
+      </div>
+    </div>
     <AppDataTable :headers="headers" :items="items" :loading="loading" :total-items="totalItems" v-model:page="page" v-model:items-per-page="pageSize">
+      <template #item.customerId="{ item }">{{ masters.find('customer', item.customerId)?.name ?? '—' }}</template>
       <template #item.grandTotal="{ item }">{{ Number(item.grandTotal).toFixed(2) }}</template>
       <template #item.outstandingAmount="{ item }">{{ Number(item.outstandingAmount).toFixed(2) }}</template>
       <template #item.status="{ item }">
@@ -119,6 +143,19 @@ watch([documentType, page, pageSize, search], () => void load(), { immediate: tr
         <v-btn icon="mdi-close-circle-outline" variant="text" size="small" color="error" :disabled="item.isPosted" @click="selected = item; cancelDialog = true" />
       </template>
     </AppDataTable>
+    </section>
     <AppConfirmDialog v-model="cancelDialog" title="Cancel sales document" :text="`Cancel ${selected?.documentNumber ?? 'this document'}?`" @confirm="confirmCancel" />
+    <v-dialog v-model="editorOpen" max-width="1320" scrollable :fullscreen="smAndDown">
+      <v-card class="transaction-dialog-card" rounded="xl">
+        <SalesForm
+          v-if="editorOpen"
+          dialog-mode
+          :document-type-override="documentType"
+          :record-id="editingId"
+          @cancel="editorOpen = false"
+          @saved="onEditorSaved"
+        />
+      </v-card>
+    </v-dialog>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppPageHeader from '../../components/common/AppPageHeader.vue'
 import AppDataTable from '../../components/tables/AppDataTable.vue'
@@ -7,17 +7,30 @@ import AppConfirmDialog from '../../components/dialogs/AppConfirmDialog.vue'
 import { useUiStore } from '../../stores/ui'
 import { inventoryService } from '../../services/api/inventory.service'
 import type { InventoryMovement } from '../../types/inventory.types'
+import { useMasterOptions } from '../../composables/useMasterOptions'
 
 const router = useRouter()
 const ui = useUiStore()
+const masters = useMasterOptions()
 const items = ref<InventoryMovement[]>([])
 const loading = ref(false)
 const cancelDialog = ref(false)
 const selected = ref<InventoryMovement | null>(null)
+const movementRows = computed(() => items.value.map((item) => ({
+  ...item,
+  sourceWarehouseName: item.sourceWarehouseId
+    ? masters.find('warehouse', item.sourceWarehouseId)?.name ?? `Warehouse #${item.sourceWarehouseId}`
+    : '—',
+  destinationWarehouseName: item.destinationWarehouseId
+    ? masters.find('warehouse', item.destinationWarehouseId)?.name ?? `Warehouse #${item.destinationWarehouseId}`
+    : '—',
+})))
 const headers = [
   { title: 'Document', key: 'documentNumber' },
   { title: 'Type', key: 'movementType' },
   { title: 'Date', key: 'movementDate' },
+  { title: 'Source warehouse', key: 'sourceWarehouseName' },
+  { title: 'Destination warehouse', key: 'destinationWarehouseName' },
   { title: 'Status', key: 'status' },
   { title: 'Actions', key: 'actions', width: '150px' },
 ]
@@ -25,7 +38,11 @@ const headers = [
 async function load(): Promise<void> {
   loading.value = true
   try {
-    const { data } = await inventoryService.movements()
+    const [response] = await Promise.all([
+      inventoryService.movements(),
+      masters.load(['warehouse']),
+    ])
+    const { data } = response
     if (data.success && data.data) items.value = data.data.items
   } finally {
     loading.value = false
@@ -57,7 +74,7 @@ onMounted(load)
         <v-btn color="primary" prepend-icon="mdi-plus" @click="router.push({ name: 'inventory-movement-create' })">Create Movement</v-btn>
       </template>
     </AppPageHeader>
-    <AppDataTable :headers="headers" :items="items" :loading="loading" :total-items="items.length">
+    <AppDataTable :headers="headers" :items="movementRows" :loading="loading" :total-items="items.length">
       <template #item.status="{ item }">
         <v-chip :color="item.status === 'Posted' ? 'success' : item.status === 'Cancelled' ? 'error' : 'warning'" size="small">{{ item.status }}</v-chip>
       </template>

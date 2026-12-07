@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppPageHeader from '../../components/common/AppPageHeader.vue'
 import AppNumberField from '../../components/inputs/AppNumberField.vue'
@@ -10,9 +10,11 @@ import AppFormActions from '../../components/common/AppFormActions.vue'
 import { useUiStore } from '../../stores/ui'
 import { inventoryService } from '../../services/api/inventory.service'
 import { inventoryMovementTypes, type InventoryMovementRequest } from '../../types/inventory.types'
+import { useMasterOptions } from '../../composables/useMasterOptions'
 
 const router = useRouter()
 const ui = useUiStore()
+const masters = useMasterOptions()
 const loading = ref(false)
 const model = reactive<InventoryMovementRequest>({
   movementType: 'StockAdjustment',
@@ -25,6 +27,14 @@ function addLine(): void {
   model.lines.push({ productId: 0, warehouseId: undefined, quantity: 1, unitCost: 0 })
 }
 
+async function loadMasters(): Promise<void> {
+  try {
+    await masters.load(['product', 'warehouse'])
+  } catch {
+    ui.notify('Unable to load item or warehouse records.', 'error')
+  }
+}
+
 async function submit(): Promise<void> {
   loading.value = true
   try {
@@ -35,6 +45,8 @@ async function submit(): Promise<void> {
     loading.value = false
   }
 }
+
+onMounted(() => void loadMasters())
 </script>
 
 <template>
@@ -46,16 +58,16 @@ async function submit(): Promise<void> {
           <AppSelect v-model="model.movementType" label="Movement Type" :items="inventoryMovementTypes" item-title="title" item-value="key" />
         </v-col>
         <v-col cols="12" md="4"><AppDatePicker v-model="model.movementDate" label="Movement Date" /></v-col>
-        <v-col cols="12" md="4"><AppNumberField v-model="model.sourceWarehouseId" label="Source Warehouse ID" /></v-col>
-        <v-col cols="12" md="4"><AppNumberField v-model="model.destinationWarehouseId" label="Destination Warehouse ID" /></v-col>
+        <v-col cols="12" md="4"><v-autocomplete v-model="model.sourceWarehouseId" label="Source Warehouse" :items="masters.get('warehouse')" item-title="title" item-value="id" :loading="masters.loading.value" clearable /></v-col>
+        <v-col cols="12" md="4"><v-autocomplete v-model="model.destinationWarehouseId" label="Destination Warehouse" :items="masters.get('warehouse')" item-title="title" item-value="id" :loading="masters.loading.value" clearable /></v-col>
         <v-col cols="12" md="8"><AppTextField v-model="model.notes" label="Notes" /></v-col>
       </v-row>
       <v-table class="mb-4">
-        <thead><tr><th>Product</th><th>Warehouse</th><th>Quantity</th><th>Unit Cost</th></tr></thead>
+        <thead><tr><th>Item</th><th>Warehouse</th><th>Quantity</th><th>Unit Cost</th></tr></thead>
         <tbody>
           <tr v-for="(line, index) in model.lines" :key="index">
-            <td><AppNumberField v-model="line.productId" label="Product ID" /></td>
-            <td><AppNumberField v-model="line.warehouseId" label="Warehouse ID" /></td>
+            <td><v-autocomplete v-model="line.productId" label="Item" :items="masters.get('product')" item-title="title" item-value="id" :loading="masters.loading.value" /></td>
+            <td><v-autocomplete v-model="line.warehouseId" label="Warehouse" :items="masters.get('warehouse')" item-title="title" item-value="id" clearable /></td>
             <td><AppNumberField v-model="line.quantity" label="Quantity" /></td>
             <td><AppNumberField v-model="line.unitCost" label="Unit Cost" /></td>
           </tr>

@@ -99,7 +99,10 @@ The frontend proxies `/api/v1` to the backend.
 ```bash
 cd client
 npm run dev -- --host 0.0.0.0
+
 ```
+
+[![Architecture diagram of veeramuthumari/inventary_management](https://gitdiagram.com/veeramuthumari/inventary_management/diagram.png)](https://gitdiagram.com/veeramuthumari/inventary_management?utm_source=readme&utm_medium=picture)
 
 This starts both services. Open `http://<server-ip>:5173` from another device on
 the network.

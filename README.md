@@ -13,6 +13,8 @@ Development PostgreSQL host, port, database, and username are configured in
 `server/Inventory.API/appsettings.Development.json`. The password is stored locally
 using .NET User Secrets (not in a tracked settings file):
 
+https://gitdiagram.com/veeramuthumari/inventary_management
+
 ```bash
 dotnet user-secrets set "Database:Password" "<your-postgres-password>" \
   --project server/Inventory.API/Inventory.API.csproj
